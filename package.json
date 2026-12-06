@@ -1,0 +1,94 @@
+{
+  "name": "judge-submitter",
+  "displayName": "Judge Submitter",
+  "description": "Submit the C++ file open in the editor to Codebreaker, CSES or AtCoder and see the verdict without opening the judge's website.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "onLanguage:cpp"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "judgeSubmitter.submit",
+        "title": "Submit current file",
+        "category": "Judge Submitter",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "judgeSubmitter.login",
+        "title": "Log in to a judge",
+        "category": "Judge Submitter"
+      },
+      {
+        "command": "judgeSubmitter.logout",
+        "title": "Log out of a judge",
+        "category": "Judge Submitter"
+      },
+      {
+        "command": "judgeSubmitter.setProblem",
+        "title": "Set problem URL for current file",
+        "category": "Judge Submitter"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "judgeSubmitter.submit",
+          "when": "resourceLangId == cpp",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "judgeSubmitter.submit",
+        "key": "ctrl+alt+s",
+        "mac": "cmd+alt+s",
+        "when": "editorTextFocus && editorLangId == cpp"
+      }
+    ],
+    "configuration": {
+      "title": "Judge Submitter",
+      "properties": {
+        "judgeSubmitter.confirmBeforeSubmit": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask before sending a submission (shows which judge and problem it will go to)."
+        },
+        "judgeSubmitter.insertUrlComment": {
+          "type": "boolean",
+          "default": true,
+          "description": "After you pick a problem URL by hand, add a `// <url>` comment to the top of the file so next time it's detected automatically."
+        },
+        "judgeSubmitter.pollTimeoutSeconds": {
+          "type": "number",
+          "default": 180,
+          "minimum": 10,
+          "description": "How long to wait for a verdict before giving up (the submission still exists on the judge)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test \"out/test/*.test.js\"",
+    "package": "vsce package --allow-missing-repository --skip-license --out judge-submitter.vsix",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "~5.9.3"
+  }
+}

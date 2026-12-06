@@ -1,0 +1,46 @@
+<!-- CONSTRUCTED SAMPLE (not captured while logged in). Layout follows AtCoder's submit
+     page as described by existing tools: csrf_token hidden input, data.TaskScreenName
+     select, one #select-lang-<task> block per task with a data.LanguageId select, and
+     a sourceCode textarea. Language ids/labels here are illustrative, not real. -->
+<html><head>
+<script>
+  var userScreenName = "student";
+  var csrfToken = "ab+cd/ef="
+</script>
+</head><body>
+<form class="form-horizontal form-code-submit" action="/contests/abc300/submit" method="POST">
+  <input type="hidden" name="csrf_token" value="ab&#43;cd/ef=" />
+  <div class="form-group">
+    <label class="control-label col-sm-2" for="select-task">Task</label>
+    <select id="select-task" class="form-control" name="data.TaskScreenName">
+      <option value="abc300_a" selected>A - N-choice question</option>
+      <option value="abc300_b">B - Same Map in the RPG World</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label class="control-label col-sm-2">Language</label>
+    <div id="select-lang">
+      <div id="select-lang-abc300_a" class="current" data-task-screen-name="abc300_a">
+        <select class="form-control" data-placeholder="-" name="data.LanguageId" required>
+          <option></option>
+          <option value="6001" data-mime="text/x-csrc">C23 (GCC 14.2.0)</option>
+          <option value="6017" data-mime="text/x-c++src">C++23 (GCC 15.2.0)</option>
+          <option value="6018" data-mime="text/x-c++src">C++20 (GCC 15.2.0)</option>
+          <option value="6116" data-mime="text/x-c++src">C++17 (Clang 21.1.0)</option>
+          <option value="6115" data-mime="text/x-c++src">C++17 (GCC 15.2.0)</option>
+          <option value="6082" data-mime="text/x-python">Python (CPython 3.13.7)</option>
+        </select>
+      </div>
+      <div id="select-lang-abc300_b" class="hidden" data-task-screen-name="abc300_b">
+        <select class="form-control" data-placeholder="-" name="data.LanguageId" required>
+          <option value="9999" data-mime="text/x-c++src">C++17 (GCC 15.2.0) [other task]</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="form-group">
+    <textarea id="plain-textarea" class="form-control plain-textarea" name="sourceCode"></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary" id="submit">Submit</button>
+</form>
+</body></html>

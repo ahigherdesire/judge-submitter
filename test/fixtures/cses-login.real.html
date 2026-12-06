@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet " type="text/css" href="/cses.css?1" id="styles">
+  <link rel="stylesheet alternate" type="text/css" href="/cses-dark.css?1" id="styles-dark">
+  <meta name="theme-color" content="white" id="theme-color">
+  <script type="application/json" id="darkmode-enabled">false</script>
+  <script src="/ui.js"></script>
+  <link rel="stylesheet" type="text/css" href="/lib/fontawesome/css/all.min.css">
+  <title>CSES - Login</title></head>
+<body class=" norm-width">
+  <div class="header">
+    <div>
+      <a href="/" class="logo"><img src="/logo.png?1" alt="CSES"></a>
+      <a class="menu-toggle" onclick="document.body.classList.toggle('menu-open');">
+        <i class="fas fa-bars"></i>
+      </a>
+      <div class="controls">
+                <a class="account" href="/login">Login</a>
+        <span>&mdash;</span>
+                        <a href="/darkmode" title="Toggle dark mode" onclick="return toggle_theme()"><i aria-label="Dark mode" class="fas fa-adjust"></i><span>Dark mode</span></a>
+              </div>
+    </div>
+  </div>
+  <div class="skeleton">
+  <div class="navigation">
+    <div class="title-block">
+                <h1>Login</h1>
+            </div>
+    </div>
+  <div class="content-wrapper">
+  <div class="content">
+  <title>CSES - Login</title><form action="" method="post" >
+<input type="hidden" name="csrf_token" value="REDACTED">
+<fieldset class="wide"><p>Username:<br><input type="text" name="nick" id="nick" value="" size=15></p>
+<p>Password:<br><input type="password" name="pass" size=15></p>
+</fieldset><p><input type="submit" value="Submit"></p></form>
+<script>
+var nick = document.getElementById("nick");
+nick.focus();
+nick.select();
+</script>
+
+<ul class="nav">
+<li><a href="/register/">Create account</a></li>
+<li><a href="/reset/">Reset password</a></li>
+</ul>
+  </div>
+  </div>
+  </div>
+</body>
+</html>

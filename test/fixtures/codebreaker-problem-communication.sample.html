@@ -1,0 +1,43 @@
+<!-- CONSTRUCTED SAMPLE (communication variant) (not captured from a logged-in session). Built from the real
+     logged-out page (codebreaker-problem-loggedout.real.html), the navbar markup that
+     Codebreaker_Solver's parser expects, and the form in
+     dvdg6566/codebreaker-contest-manager templates/problem.html. -->
+<html><head><title>Hello World</title></head><body>
+<nav class="navbar">
+  <ul class="nav navbar-nav ml-auto mr-3">
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle usernameField" href="#" data-toggle="dropdown">student (user)</a>
+      <div class="dropdown-menu"><a class="dropdown-item" href="/profile/student">Profile</a><a class="dropdown-item" href="/logout">Logout</a></div>
+    </li>
+  </ul>
+</nav>
+<ul class="nav nav-tabs" id="problem-all-tabs">
+  <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#statement">Statement</a></li>
+  <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#submitCommunication" id="submitlink">Submit Code</a></li>
+</ul>
+<div class="tab-content">
+  <div id="statement" class="container tab-pane active"><h3><b>Hello World</b></h3><pre>Hello World</pre></div>
+  <div id="submitCode" class="container tab-pane fade"><br>
+    <h3> <b> Submitting to 'Hello World' </b> </h3> <br>
+    <form autocomplete="off" id = "submitCodeForm" action = "" method = "post" class="form-group">
+      <input id="csrf_token" name="csrf_token" type="hidden" value="IjNmZTk2&amp;x">
+      <label for="language">Select Submission Language</label>
+      <select class="form-control" id="language" name="language" type="select"><option value="C++ 17">C++ 17</option><option value="Python 3">Python 3</option></select>
+      <br>
+      <p> <textarea class="form-control" id="editor" maxLength="50" name="code"></textarea> </p>
+      <p id="submitButtonParagraph"> <input class="btn btn-primary" id="submit" name="submit" onclick="onSubmit()" type="submit" value="Submit"> </p>
+    </form>
+  </div>
+  <div id="submitInteractive" class="container tab-pane fade"><br>
+    <form autocomplete="off" id = "submitCodeForm" action = "" method = "post" class="form-group">
+      <p> <textarea class="form-control" id="editorI" name="code"></textarea> </p>
+    </form>
+  </div>
+  <div id='submitCommunication' class="container tab-pane fade"><br>
+    <form autocomplete="off" id = "submitCommunicationForm" action = "" method = "post" class="form-group">
+      <p> <textarea class="form-control" id="editorA" name="codeA"></textarea> </p>
+      <p> <textarea class="form-control" id="editorB" name="codeB"></textarea> </p>
+    </form>
+  </div>
+</div>
+</body></html>

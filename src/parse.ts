@@ -203,10 +203,19 @@ export function firstAlert(html: string): string | null {
   return t || null;
 }
 
+/** Testcase verdicts Codebreaker shows before a test is graded. */
+const CB_PENDING_VERDICT = /^(:\(|N\/A|UG|WJ|-+|pending|judging|queued|compiling|grading|waiting)?$/i;
+
 /**
  * Verdict from a Codebreaker /submission/<id> page.
- * Pending testcases show ":(" as their verdict; a compile error replaces the
- * subtask list with a "Compile Error" heading.
+ *
+ * The page fills in gradually: testcases show ":(" / "N/A" / "UG" until
+ * graded, unfinished subtask headers are grey (bg-secondary), and the total
+ * "Score" row is written only after every test is done (it reads 0 before
+ * that). Codebreaker's own template also adds a <meta http-equiv="refresh">
+ * while grading. We only call it finished when none of those signs remain and
+ * the Score row agrees with the subtask totals, otherwise a 100-point solution
+ * caught mid-grading would be reported as 0/100.
  */
 export function cbSubmissionVerdict(html: string): Verdict {
   const ce = html.match(/<h3\b[^>]*>\s*Compile Error\s*<\/h3>([\s\S]*?)(?:<\/p>|<\/pre>)/i);
@@ -218,17 +227,36 @@ export function cbSubmissionVerdict(html: string): Verdict {
 
   const subtasks = [...html.matchAll(/Subtask\s+(\d+):\s*\(([\d.]+)\s*\/\s*([\d.]+)\)/gi)];
   const container = html.search(/id=["']submission-subtasks-container["']/i);
-  const verdicts: string[] = [];
-  if (container >= 0) {
-    for (const m of html.slice(container).matchAll(/<span\b[^>]*class=["'][^"']*\bbadge\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi)) {
-      verdicts.push(textOf(m[1]));
-    }
-  }
-  const pending = !subtasks.length || verdicts.some((v) => v === ":(" || /^(pending|judging|queued|compiling)/i.test(v));
-  if (pending) return { done: false, accepted: false, summary: verdicts.length ? `Judging (${verdicts.filter((v) => v !== ":(").length}/${verdicts.length})` : "Judging" };
+  const body = container >= 0 ? html.slice(container) : "";
+  const badgeRe = /<span\b[^>]*class=["'][^"']*\bbadge\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/gi;
+  const verdicts = [...body.matchAll(badgeRe)].map((m) => textOf(m[1]));
+  // One chunk per subtask card; a card with no testcase badge yet isn't graded.
+  const cards = body.split(/<div\b[^>]*class=["'][^"']*\bcard-header\b/i).slice(1);
+  // (Only when the page shows testcases at all; some problems may hide them.)
+  const emptyCard = verdicts.length > 0 && cards.some((c) => !new RegExp(badgeRe.source, "i").test(c));
+  // Every test in a subtask passed but its score isn't filled in yet.
+  const untotalled = cards.some((c) => {
+    const h = c.match(/\(([\d.]+)\s*\/\s*([\d.]+)\)/);
+    const vs = [...c.matchAll(new RegExp(badgeRe.source, "gi"))].map((m) => textOf(m[1]));
+    return h && vs.length > 0 && vs.every((v) => v === "AC") && Number(h[1]) < Number(h[2]);
+  });
+  const greyCard =/<div\b[^>]*class=["'][^"']*\bcard-header\b[^"']*\bbg-secondary\b/i.test(body);
+  const refreshing = /<meta\b[^>]*http-equiv=["']?refresh/i.test(html);
 
+  const subtaskSum = subtasks.reduce((s, m) => s + Number(m[2]), 0);
   const max = subtasks.reduce((s, m) => s + Number(m[3]), 0) || 100;
-  const got = score ?? subtasks.reduce((s, m) => s + Number(m[2]), 0);
+  const scoreMismatch = score != null && Math.abs(score - subtaskSum) > 0.01;
+  const ungraded = verdicts.filter((v) => CB_PENDING_VERDICT.test(v)).length;
+
+  if (!subtasks.length || refreshing || greyCard || emptyCard || ungraded || untotalled || (scoreCell && score == null) || scoreMismatch) {
+    return {
+      done: false,
+      accepted: false,
+      summary: verdicts.length ? `Judging (${verdicts.length - ungraded}/${verdicts.length})` : "Judging",
+    };
+  }
+
+  const got = score ?? subtaskSum;
   const accepted = got >= max;
   const firstBad = verdicts.find((v) => v && v !== "AC");
   return {

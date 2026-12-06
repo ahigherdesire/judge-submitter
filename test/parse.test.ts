@@ -105,6 +105,26 @@ test("Codebreaker: pending, partial and compile-error submissions (samples)", ()
   assert.match(ce.detail ?? "", /'cout' was not declared/);
 });
 
+test("Codebreaker: a 100-point submission caught mid-grading is never reported as 0/100", () => {
+  for (const f of [
+    "codebreaker-submission-score-not-written.sample.html", // Score row 0, subtasks done
+    "codebreaker-submission-untotalled.sample.html", // tests AC, headers (0/x), Score 0
+    "codebreaker-submission-na.sample.html", // N/A verdicts, grey headers
+    "codebreaker-submission-refresh.sample.html", // auto-refresh tag still present
+  ]) {
+    const v = cbSubmissionVerdict(fixture(f));
+    assert.equal(v.done, false, f);
+    assert.doesNotMatch(v.summary, /\d+\/100\)?$|Score/, f);
+  }
+  // A subtask card with no testcase rows yet (while others have them).
+  const real = fixture("codebreaker-submission-ac.real.html");
+  const firstRows = real.indexOf("<tbody>", real.indexOf("submission-subtasks-container"));
+  const emptied = real.slice(0, firstRows) + real.slice(firstRows).replace(/<tbody>[\s\S]*?<\/tbody>/, "<tbody></tbody>");
+  assert.equal(cbSubmissionVerdict(emptied).done, false, "empty subtask card");
+  // "UG" (ungraded) is a pending verdict too.
+  assert.equal(cbSubmissionVerdict(real.replace(/>\s*AC\s*</, ">UG<")).done, false, "UG verdict");
+});
+
 test("Codebreaker: a page with no subtasks yet counts as judging", () => {
   assert.equal(cbSubmissionVerdict("<html><body><table><tr><th>Score</th><td>N/A</td></tr></table></body></html>").done, false);
 });

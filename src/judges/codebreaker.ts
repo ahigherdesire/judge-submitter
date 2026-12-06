@@ -9,7 +9,7 @@
 // Sources:  cbr-cli (github.com/simonfalke-01/cbr-cli) and Codebreaker_Solver
 //           (github.com/yuzu-octopus/Codebreaker_Solver), plus the public pages.
 
-import { CookieJar, request } from "../http";
+import { CookieJar, request, sleep } from "../http";
 import { cbLoggedInUser, cbSubmissionVerdict, cbSubmitForm, codebreakerBannedWord, firstAlert, pickCppOption } from "../parse";
 import type { Problem } from "../problem";
 import { ensure, promptForCookie, saveJar, sessionJar } from "./common";
@@ -87,8 +87,23 @@ export const codebreaker: Judge = {
 
   async poll(_problem: Problem, sub: Submitted, ctx: JudgeContext) {
     const jar = await sessionJar("codebreaker", "Codebreaker", HOST, ctx).catch(() => null);
-    const res = await request(jar, sub.url);
-    ensure(res.status === 200, `Couldn't read the submission page (HTTP ${res.status}).`);
-    return cbSubmissionVerdict(res.text);
+    const read = async () => {
+      const res = await request(jar, sub.url);
+      ensure(res.status === 200, `Couldn't read the submission page (HTTP ${res.status}).`);
+      return cbSubmissionVerdict(res.text);
+    };
+    const v = await read();
+    // The page fills in gradually, so before reporting anything other than
+    // full marks, look again a few seconds later and only trust it if it
+    // hasn't changed. Costs one extra request on non-AC results.
+    if (v.done && !v.accepted && v.summary !== "Compile Error") {
+      await sleep(3000);
+      const again = await read();
+      if (!again.done || again.summary !== v.summary) {
+        ctx.log(`Codebreaker: verdict changed from "${v.summary}" to "${again.summary}", still waiting`);
+        return { done: false, accepted: false, summary: "Judging" };
+      }
+    }
+    return v;
   },
 };
